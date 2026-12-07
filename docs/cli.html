@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="All six CLI commands, flags, input modes and expected outputs."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Command line — LangLet"><meta property="og:description" content="All six CLI commands, flags, input modes and expected outputs."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/cli.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/cli.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>Command line · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" >Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" class="active" aria-current="page">Command line</a><a href="python-api.html" >Python API</a><a href="training.html" >Custom training</a><a href="format.html" >Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>CLI reference</div><section class="hero"><span class="page-tag">CLI reference</span><h1>Command line</h1><p class="deck">All six CLI commands, flags, input modes and expected outputs.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>Command-line reference</h1>
+<p>The installed console command is <code>langlet</code>; <code>python -m langlet</code> invokes the same parser. Use <code>langlet &lt;command&gt; --help</code> for the full version-specific option list.</p>
+<h2 id="demo"><code>demo</code></h2>
+<pre><code class="language-bash">langlet demo
+langlet demo --text &quot;A Unicode example: café 🐈&quot;
+</code></pre>
+<p>Runs an in-memory round-trip with the bundled starter model. Reports JSON containing the original and reconstructed strings and a structural summary.</p>
+<h2 id="starter"><code>starter</code></h2>
+<pre><code class="language-bash">langlet starter -o starter.llmodel
+</code></pre>
+<p>Writes a copy of the included starter model, useful when you want an explicit model file.</p>
+<h2 id="train"><code>train</code></h2>
+<pre><code class="language-bash">langlet train train.conllu -o language.llmodel
+langlet train part1.conllu part2.conllu -o language.llmodel \
+  --min-rule-support 100 \
+  --min-rule-agreement 0.9 \
+  --min-direction-dominance 0.66 \
+  --min-pos-count 2 \
+  --min-number-count 2
+</code></pre>
+<p>Consumes one or more Universal Dependencies CoNLL-U files. Default thresholds are shown. For additional tuning options such as confidence fractions or distance penalties, construct a <code>TrainingConfig</code> in Python.</p>
+<h2 id="encode"><code>encode</code></h2>
+<pre><code class="language-bash">langlet encode --model language.llmodel -i input.txt -o output.llz
+langlet encode --model language.llmodel --text &quot;Hello, world!&quot; -o output.llz
+langlet encode --model language.llmodel -i input.txt -o output.llz --no-compress
+</code></pre>
+<p><code>-i/--input</code> and <code>-t/--text</code> are mutually exclusive. <code>--no-compress</code> writes tagged plain JSON instead of zlib-wrapped JSON; it is not a wavelet quantization option.</p>
+<h2 id="decode"><code>decode</code></h2>
+<pre><code class="language-bash">langlet decode --model language.llmodel -i output.llz -o recovered.txt
+langlet decode --model language.llmodel -i output.llz
+</code></pre>
+<p>The <code>-o</code> option writes raw UTF-8 bytes to a file, otherwise decoded text goes to standard output. The <code>.llmodel</code> must have the exact fingerprint expected by the stream.</p>
+<h2 id="analyze"><code>analyze</code></h2>
+<pre><code class="language-bash">langlet analyze --model language.llmodel -i input.txt
+langlet analyze --text &quot;These cats run.&quot;
+</code></pre>
+<p>Prints structural metrics and feature-coefficient energy diagnostics as JSON. Does not save a packet.</p>
+<h2 id="inspect"><code>inspect</code></h2>
+<pre><code class="language-bash">langlet inspect -i output.llz --model language.llmodel
+langlet inspect -i language.llmodel --model-info
+</code></pre>
+<p>Inspect a packet or summarize a model. Packet inspection runs the matching model's reconstruction checks and reports tokens, component counts and detail energy by merge size.</p>
+<h2 id="exit-behavior">Exit behavior</h2>
+<p>Most invalid-stream, model, Unicode and file I/O errors are reported on stderr with exit code 2. A successful command returns zero.</p>
+<p>Continue with <a href="training.html">training</a> or <a href="troubleshooting.html">troubleshooting</a>.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#demo">demo</a><a href="#starter">starter</a><a href="#train">train</a><a href="#encode">encode</a><a href="#decode">decode</a><a href="#analyze">analyze</a><a href="#inspect">inspect</a><a href="#exit-behavior">Exit behavior</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="What inspect measures, what energy means and what it does not mean."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Inspect and evaluate — LangLet"><meta property="og:description" content="What inspect measures, what energy means and what it does not mean."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/diagnostics.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/diagnostics.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>Inspect and evaluate · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" >Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" >Command line</a><a href="python-api.html" >Python API</a><a href="training.html" >Custom training</a><a href="format.html" >Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" class="active" aria-current="page">Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Diagnostics</div><section class="hero"><span class="page-tag">Diagnostics</span><h1>Inspect and evaluate</h1><p class="deck">What inspect measures, what energy means and what it does not mean.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>Read the diagnostics correctly</h1>
+<p><code>langlet inspect</code> validates a packet against its model and emits a JSON summary. <code>langlet analyze</code> computes the same structural summary for text without saving a packet.</p>
+<pre><code class="language-bash">langlet analyze --text &quot;These cats run.&quot;
+langlet inspect --model language.llmodel -i text.llz
+</code></pre>
+<h2 id="fields-returned-by-langlet-inspect">Fields returned by <code>LangLet.inspect()</code></h2>
+<table>
+<thead>
+<tr>
+  <th>JSON key</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>format</code></td>
+  <td>Packet's stream-format identifier</td>
+</tr>
+<tr>
+  <td><code>mode</code></td>
+  <td><code>text</code> or <code>tokens</code></td>
+</tr>
+<tr>
+  <td><code>tokens</code></td>
+  <td>Number of encoded tokens</td>
+</tr>
+<tr>
+  <td><code>forest_edges</code></td>
+  <td>Inferred edges in the decoder-synchronous forest</td>
+</tr>
+<tr>
+  <td><code>components</code></td>
+  <td>Number of connected components</td>
+</tr>
+<tr>
+  <td><code>components_by_size</code></td>
+  <td>Counts of components with 1, 2, and 3+ tokens</td>
+</tr>
+<tr>
+  <td><code>known_number_tokens</code></td>
+  <td>Tokens with encoded Number other than <code>UNK</code></td>
+</tr>
+<tr>
+  <td><code>number_parseval_relative_error</code></td>
+  <td>Relative discrepancy for the three-coordinate feature energy</td>
+</tr>
+<tr>
+  <td><code>detail_energy_by_merge_size</code></td>
+  <td>Squared detail energy grouped by subtree merge size</td>
+</tr>
+<tr>
+  <td><code>model_id</code></td>
+  <td>SHA-256 fingerprint of the shared frozen model</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-importance-of-unk">The importance of UNK</h2>
+<p>An unknown label is <strong>an explicit encoded category</strong>. Two unknown labels can generate zero contrast, which should not be interpreted as observed grammatical agreement. Likewise, an <code>UNK</code>/known mismatch may create nonzero energy even if the missing true feature would agree.</p>
+<h2 id="limitations-of-natural-forest-coverage">Limitations of natural forest coverage</h2>
+<p>The model infers a conservative forest; many tokens may be singletons. A singleton produces one coarse vector and no grammatical detail. Therefore full-word reconstruction and broad grammar coverage are separate achievements.</p>
+<h2 id="controlled-perturbations">Controlled perturbations</h2>
+<p>For fixed topology, an edit to one token affects only the details along its merge ancestry. This is an algebraic locality statement, not a benchmark of automatic error detection. Two-token feature flips verify a simple theorem; use multi-token components to inspect actual resolution-dependent effects.</p>
+<p>The included tests should be run with <code>python -m pip install -e '.[test]'</code> followed by <code>python -m pytest</code>.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#fields-returned-by-langlet-inspect">Fields returned by LangLet.inspect()</a><a href="#the-importance-of-unk">The importance of UNK</a><a href="#limitations-of-natural-forest-coverage">Limitations of natural forest coverage</a><a href="#controlled-perturbations">Controlled perturbations</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Concrete class signatures and runnable examples from the current public package."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Python API — LangLet"><meta property="og:description" content="Concrete class signatures and runnable examples from the current public package."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/python-api.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/python-api.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>Python API · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" >Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" >Command line</a><a href="python-api.html" class="active" aria-current="page">Python API</a><a href="training.html" >Custom training</a><a href="format.html" >Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>API reference</div><section class="hero"><span class="page-tag">API reference</span><h1>Python API</h1><p class="deck">Concrete class signatures and runnable examples from the current public package.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>Python API reference</h1>
+<p>All names below are exported by <code>langlet</code> <strong>version 0.1.0</strong> on the repository's <code>main</code> branch. The API is pure Python and uses no model downloads.</p>
+<h2 id="high-level-codec">High-level codec</h2>
+<pre><code class="language-python">from langlet import LangLet, Packet
+codec = LangLet()                      # bundled starter model
+packet = codec.encode(&quot;Hello, world!\n&quot;)
+text = codec.decode_text(packet)
+assert text == &quot;Hello, world!\n&quot;
+info = codec.inspect(packet)
+</code></pre>
+<p><code>LangLet(model: LangLetModel | None = None)</code> uses the starter model when omitted. <code>encode(text: str) -&gt; Packet</code> performs reversible Unicode text tokenization. <code>encode_tokens(tokens: Sequence[str]) -&gt; Packet</code> preserves explicitly supplied token boundaries. <code>decode(packet)</code> returns a string for text mode and a list for token mode; <code>decode_tokens(packet)</code> returns the decoded token array; <code>decode_text(packet)</code> only accepts text packets. <code>inspect(packet)</code> reports structural diagnostics.</p>
+<h2 id="packets">Packets</h2>
+<pre><code class="language-python">packet.save(&quot;example.llz&quot;)
+loaded = Packet.load(&quot;example.llz&quot;)
+raw_bytes = packet.to_bytes(compress=True)
+restored = Packet.from_bytes(raw_bytes)
+plain = restored.to_dict()
+</code></pre>
+<p><code>Packet.from_dict(obj)</code> reconstructs the typed packet object. <code>Packet.save(path, compress=True)</code> and <code>Packet.load(path)</code> use the documented LLT1Z/LLT1J stream prefixes. The Number channel's stored vectors are double-precision JSON numbers, not an integer entropy code.</p>
+<h2 id="models">Models</h2>
+<pre><code class="language-python">from langlet import LangLetModel, TrainingConfig
+model = LangLetModel.train_from_conllu([&quot;train.conllu&quot;])
+model.save(&quot;language.llmodel&quot;)
+loaded = LangLetModel.load(&quot;language.llmodel&quot;)
+print(loaded.fingerprint)
+</code></pre>
+<p><code>LangLetModel.starter()</code> loads the included demonstration model. <code>train_from_conllu(paths, config=None)</code> learns from CoNLL-U files. <code>train(sentences, config=None)</code> accepts already parsed <code>Sentence</code> records. <code>features(word)</code> retrieves frozen <code>(POS, Number)</code> predictions, and <code>with_transports(...)</code> returns a modified model copy.</p>
+<pre><code class="language-python">config = TrainingConfig(min_rule_support=2)
+model = LangLetModel.train_from_conllu(
+    [&quot;examples/starter.conllu&quot;], config=config
+)
+</code></pre>
+<h2 id="low-level-forest-and-wavelets">Low-level forest and wavelets</h2>
+<pre><code class="language-python">from langlet import LangLetModel, build_forest, analyze, synthesize
+
+model = LangLetModel.starter()
+forest = build_forest([&quot;DET&quot;, &quot;NOUN&quot;, &quot;VERB&quot;], model)
+coefs = analyze([&quot;Plur&quot;, &quot;Plur&quot;, &quot;Plur&quot;], forest)
+assert synthesize(coefs, forest) == [&quot;Plur&quot;, &quot;Plur&quot;, &quot;Plur&quot;]
+</code></pre>
+<p><code>build_forest(pos, model)</code> returns a <code>Forest</code> with <code>.token_count</code>, <code>.roots</code>, <code>.edges</code>, <code>.merges</code>, and <code>.component_sizes()</code>. <code>analyze(features, forest)</code> returns <code>Coefficients</code> with <code>.coarse</code>, <code>.detail</code>, <code>.energy</code> and <code>.to_dict()</code>. <code>synthesize(coefficients, forest, tolerance=1e-7)</code> checks canonical one-hot indicators. <code>analyze_vectors</code> and <code>synthesize_vectors</code> support general real 3-coordinate input vectors. <code>parseval_error(features, coeffs)</code> returns relative Number-channel energy discrepancy.</p>
+<h2 id="reversible-tokenization-and-conll-u">Reversible tokenization and CoNLL-U</h2>
+<p><code>tokenize(text)</code> retains maximal Unicode whitespace runs, maximal word-character runs, and individual remaining punctuation characters. <code>iter_conllu(paths)</code> and <code>parse_conllu_lines(lines)</code> parse Universal Dependencies files into exported <code>Sentence</code> and <code>Token</code> objects.</p>
+<h2 id="exceptions">Exceptions</h2>
+<p><code>LangLetError</code> is the base exception. <code>ModelError</code> signals invalid or incompatible models; <code>StreamError</code> signals malformed or incompatible packets. Both subclass <code>LangLetError</code> and <code>ValueError</code>.</p>
+<p>Read <a href="format.html">the stream format</a> and <a href="theory.html">the mathematical guarantees</a> for important limitations.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#high-level-codec">High-level codec</a><a href="#packets">Packets</a><a href="#models">Models</a><a href="#low-level-forest-and-wavelets">Low-level forest and wavelets</a><a href="#reversible-tokenization-and-conll-u">Reversible tokenization and CoNLL-U</a><a href="#exceptions">Exceptions</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

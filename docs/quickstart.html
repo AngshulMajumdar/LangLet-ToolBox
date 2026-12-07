@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Install, encode, decode and inspect a text stream in a few commands."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Quickstart — LangLet"><meta property="og:description" content="Install, encode, decode and inspect a text stream in a few commands."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/quickstart.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/quickstart.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>Quickstart · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" class="active" aria-current="page">Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" >Command line</a><a href="python-api.html" >Python API</a><a href="training.html" >Custom training</a><a href="format.html" >Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Get running</div><section class="hero"><span class="page-tag">Get running</span><h1>Quickstart</h1><p class="deck">Install, encode, decode and inspect a text stream in a few commands.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>From installation to exact reconstruction</h1>
+<p>LangLet requires <strong>Python 3.9 or newer</strong>, runs on the CPU and has <strong>no runtime Python dependencies</strong>.</p>
+<h2 id="1-install-from-the-repository">1. Install from the repository</h2>
+<pre><code class="language-bash">git clone https://github.com/AngshulMajumdar/LangLet-ToolBox.git
+cd LangLet-ToolBox
+python -m pip install .
+langlet --version
+</code></pre>
+<p>You may also install the wheel supplied in a repository release using <code>python -m pip install &lt;wheel-file&gt;</code>. Do not assume a separate package-index distribution exists unless you have checked its availability.</p>
+<h2 id="2-check-the-starter-model">2. Check the starter model</h2>
+<pre><code class="language-bash">langlet demo
+</code></pre>
+<p>This command encodes a Unicode sample, serializes it in memory, decodes it and checks exact string equality. The starter model is a small demonstration, <strong>not a general-purpose parser</strong>.</p>
+<h2 id="3-encode-and-decode">3. Encode and decode</h2>
+<pre><code class="language-bash">langlet encode --text &quot;These cats run.&quot; -o example.llz
+langlet inspect -i example.llz
+langlet decode -i example.llz -o restored.txt
+</code></pre>
+<p>To preserve original file bytes for well-formed UTF-8 input, use file mode:</p>
+<pre><code class="language-bash">langlet encode -i original.txt -o original.llz
+langlet decode -i original.llz -o recovered.txt
+</code></pre>
+<p>Text mode retains punctuation, Unicode whitespace and line endings by reversible tokenization. It does <strong>not</strong> encode arbitrary non-UTF-8 binary files.</p>
+<h2 id="4-use-python-directly">4. Use Python directly</h2>
+<pre><code class="language-python">from langlet import LangLet, Packet
+
+codec = LangLet()
+original = &quot;These cats run.\nThis cat runs. 🐈&quot;
+packet = codec.encode(original)
+packet.save(&quot;example.llz&quot;)
+restored = codec.decode_text(Packet.load(&quot;example.llz&quot;))
+assert restored == original
+print(codec.inspect(packet))
+</code></pre>
+<h2 id="5-train-for-real-inputs">5. Train for real inputs</h2>
+<pre><code class="language-bash">langlet train examples/starter.conllu -o custom.llmodel --min-rule-support 2
+langlet encode --model custom.llmodel -i original.txt -o original.llz
+langlet decode --model custom.llmodel -i original.llz -o recovered.txt
+</code></pre>
+<p>The reduced support threshold above is for the small example corpus. For research corpora, use appropriate training data and audit the resulting rule coverage; see <a href="training.html">Training</a>.</p>
+<h2 id="common-stumbling-blocks">Common stumbling blocks</h2>
+<ul>
+<li>Decoding with a different model produces a <strong>fingerprint mismatch</strong>, even if its vocabulary looks similar.</li>
+<li><code>encode()</code> is text mode, whereas <code>encode_tokens()</code> preserves caller-supplied token boundaries.</li>
+<li><code>--no-compress</code> affects the outer JSON/zlib container, <strong>not</strong> the transform's information-theoretic properties.</li>
+</ul>
+<p>Continue to <a href="cli.html">the CLI reference</a> or <a href="concepts.html">the underlying concepts</a>.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#1-install-from-the-repository">1. Install from the repository</a><a href="#2-check-the-starter-model">2. Check the starter model</a><a href="#3-encode-and-decode">3. Encode and decode</a><a href="#4-use-python-directly">4. Use Python directly</a><a href="#5-train-for-real-inputs">5. Train for real inputs</a><a href="#common-stumbling-blocks">Common stumbling blocks</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

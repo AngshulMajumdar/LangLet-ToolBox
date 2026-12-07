@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="The reproducible `.llmodel` and `.llz` schema, safety constraints and encoding details."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="File formats — LangLet"><meta property="og:description" content="The reproducible `.llmodel` and `.llz` schema, safety constraints and encoding details."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/format.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/format.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>File formats · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" >Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" >Command line</a><a href="python-api.html" >Python API</a><a href="training.html" >Custom training</a><a href="format.html" class="active" aria-current="page">Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Model and stream format</div><section class="hero"><span class="page-tag">Model and stream format</span><h1>File formats</h1><p class="deck">The reproducible `.llmodel` and `.llz` schema, safety constraints and encoding details.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>Understand files on disk</h1>
+<p>LangLet v0.1.0 uses two related but deliberately separate artifacts: a <strong>frozen model</strong> (<code>.llmodel</code>) and an <strong>encoded packet</strong> (<code>.llz</code>). They must match exactly.</p>
+<h2 id="llmodel-frozen-model-metadata"><code>.llmodel</code>: frozen model metadata</h2>
+<p>The model is UTF-8 JSON with format ID <code>langlet.model</code> and version <code>1</code>. It includes training configuration, POS and Number lookup maps, ordered lexical groups, directional rules, optional transports, and training-set metadata.</p>
+<p>Its model fingerprint is a SHA-256 hash of canonical sorted compact JSON encoded as UTF-8. This includes the transport settings. Model files are not embedded in text streams.</p>
+<h2 id="llz-encoded-packet"><code>.llz</code>: encoded packet</h2>
+<p>The encoded packet begins with a five-byte magic prefix:</p>
+<table>
+<thead>
+<tr>
+  <th>Prefix</th>
+  <th>Container</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>LLT1Z</code></td>
+  <td>zlib-compressed UTF-8 JSON</td>
+</tr>
+<tr>
+  <td><code>LLT1J</code></td>
+  <td>plain UTF-8 JSON</td>
+</tr>
+</tbody>
+</table>
+<p>Its object has <code>format = &quot;langlet.stream&quot;</code>, <code>version = 1</code>, <code>model_id</code>, <code>mode</code>, <code>tokenizer</code>, <code>token_count</code>, and four data streams.</p>
+<table>
+<thead>
+<tr>
+  <th>Stream</th>
+  <th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>pos</code></td>
+  <td>Self-delimiting categorical-Haar paths with explicit EOS</td>
+</tr>
+<tr>
+  <td><code>number</code></td>
+  <td>Real-valued <code>coarse</code> vectors at roots and <code>detail</code> vectors at merges</td>
+</tr>
+<tr>
+  <td><code>lexical</code></td>
+  <td>Known-word ranks within predicted (POS, Number) fibres, or escape leaf</td>
+</tr>
+<tr>
+  <td><code>utf8</code></td>
+  <td>Escaped literal byte symbols terminated with byte category <code>256</code></td>
+</tr>
+</tbody>
+</table>
+<p>The forest itself is <strong>not serialized</strong>: the decoder rebuilds it from the POS labels and model's frozen rules.</p>
+<h2 id="balanced-categorical-paths">Balanced categorical paths</h2>
+<p>The categorical alphabet has uniformly weighted leaves. For alphabet size <code>M</code>, each symbol path begins with a scaling coefficient <code>1/sqrt(M)</code> and follows deterministic balanced interval bisection. Signed nonzero branch coefficients choose the leaf and allow self-delimiting decoding without a support-index list.</p>
+<p>The encoding is real-valued and is <strong>not</strong> claimed to be an entropy-optimal compressed symbolic bitstream.</p>
+<h2 id="unicode-and-bounds">Unicode and bounds</h2>
+<p>Text mode uses reversible Unicode-aware tokenization; punctuation and whitespace are recorded, not guessed. Token mode retains the caller's token boundaries. Supported text must encode as UTF-8. The decoder enforces a <strong>256 MiB</strong> decoded JSON limit for compressed packets and a <strong>16 MiB</strong> literal maximum per escaped token, and validates coefficient magnitudes and model compatibility.</p>
+<h2 id="numerical-caveat">Numerical caveat</h2>
+<p>Exact inversion and orthogonality are statements over real arithmetic. The implementation uses finite IEEE-754 doubles with a numerical tolerance when reconstructing one-hot features. Arbitrary quantization is outside the guarantee.</p>
+<p><a href="FORMAT.md">Read the original format reference</a> · <a href="unicode.html">Unicode and token modes</a>.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#llmodel-frozen-model-metadata">.llmodel: frozen model metadata</a><a href="#llz-encoded-packet">.llz: encoded packet</a><a href="#balanced-categorical-paths">Balanced categorical paths</a><a href="#unicode-and-bounds">Unicode and bounds</a><a href="#numerical-caveat">Numerical caveat</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

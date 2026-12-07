@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Train frozen POS, Number and grammar rules from CoNLL-U files."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="website"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Training — LangLet"><meta property="og:description" content="Train frozen POS, Number and grammar rules from CoNLL-U files."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/training.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/training.html"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><link rel="stylesheet" href="assets/site.css"><title>Training · LangLet Documentation</title></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="index.html"><img src="assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="index.html" >Overview</a><a href="quickstart.html" >Getting started</a><a href="concepts.html" >How it works</a><a href="theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="cli.html" >Command line</a><a href="python-api.html" >Python API</a><a href="training.html" class="active" aria-current="page">Custom training</a><a href="format.html" >Stream formats</a><a href="unicode.html" >Unicode & token modes</a><a href="diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="troubleshooting.html" >Troubleshooting</a><a href="contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="articles/langlet-developer-guide.html" >Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="index.html">Documentation</a><span>/</span>Custom models</div><section class="hero"><span class="page-tag">Custom models</span><h1>Training</h1><p class="deck">Train frozen POS, Number and grammar rules from CoNLL-U files.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" ><h1>Train and version your model</h1>
+<p>LangLet does not need a language model or GPU. It uses word/POS/Number counts and direction-aware dependency rule templates learned from Universal Dependencies CoNLL-U files.</p>
+<h2 id="minimal-training-example">Minimal training example</h2>
+<pre><code class="language-bash">langlet train examples/starter.conllu -o demo.llmodel --min-rule-support 2
+langlet encode --model demo.llmodel -i input.txt -o output.llz
+langlet decode --model demo.llmodel -i output.llz -o restored.txt
+</code></pre>
+<p>For a substantive corpus, collect and audit the training split separately from any held-out evaluation data. The demonstration threshold of 2 is <strong>not</strong> a default recommendation for a large corpus.</p>
+<h2 id="which-columns-are-used">Which columns are used?</h2>
+<p>The reader consumes <code>FORM</code>, <code>UPOS</code>, <code>FEATS</code>, <code>HEAD</code>, and <code>DEPREL</code>. CoNLL-U multiword ranges and decimal empty nodes are skipped. Number accepts <code>Sing</code> and <code>Plur</code>; missing, unsupported or low-confidence features are encoded as <code>UNK</code>.</p>
+<h2 id="defaults-in-trainingconfig">Defaults in <code>TrainingConfig</code></h2>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th style="text-align:right">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>min_pos_count</code></td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td><code>pos_confidence</code></td>
+  <td style="text-align:right">0.80</td>
+</tr>
+<tr>
+  <td><code>min_number_count</code></td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td><code>number_confidence</code></td>
+  <td style="text-align:right">0.90</td>
+</tr>
+<tr>
+  <td><code>min_rule_support</code></td>
+  <td style="text-align:right">100</td>
+</tr>
+<tr>
+  <td><code>min_rule_agreement</code></td>
+  <td style="text-align:right">0.90</td>
+</tr>
+<tr>
+  <td><code>min_direction_dominance</code></td>
+  <td style="text-align:right">0.66</td>
+</tr>
+<tr>
+  <td><code>max_head_distance</code></td>
+  <td style="text-align:right">5</td>
+</tr>
+<tr>
+  <td><code>distance_penalty</code></td>
+  <td style="text-align:right">1.25</td>
+</tr>
+</tbody>
+</table>
+<p>The default relation inventory is <code>amod</code>, <code>nsubj</code>, <code>det</code>, <code>aux</code>, <code>cop</code>. Not every language or grammatical construction is represented. The forest ranks candidate edges by <code>log1p(support) * agreement - distance_penalty * distance</code>, subject to unique-head and cycle constraints.</p>
+<h2 id="python-configuration">Python configuration</h2>
+<pre><code class="language-python">from langlet import LangLetModel, TrainingConfig
+cfg = TrainingConfig(min_rule_support=50, max_head_distance=5)
+model = LangLetModel.train_from_conllu([&quot;train.conllu&quot;], config=cfg)
+model.save(&quot;model-v1.llmodel&quot;)
+</code></pre>
+<h2 id="optional-feature-transports">Optional feature transports</h2>
+<pre><code class="language-python">model = LangLetModel.load(&quot;model-v1.llmodel&quot;)
+flipped = model.with_transports({
+    &quot;nsubj&quot;: {&quot;Sing&quot;: &quot;Plur&quot;, &quot;Plur&quot;: &quot;Sing&quot;, &quot;UNK&quot;: &quot;UNK&quot;}
+})
+flipped.save(&quot;model-flipped.llmodel&quot;)
+</code></pre>
+<p>A transport maps head-frame feature coordinates into dependent-frame coordinates. The inverse is used during analysis. Only permutations that fix <code>UNK</code> are accepted. The transform can be mathematically valid even when a chosen permutation is <strong>not linguistically justified</strong>; this is a research extension, not an accuracy guarantee.</p>
+<h2 id="model-fingerprints">Model fingerprints</h2>
+<p>Every model is canonicalized to JSON and SHA-256 fingerprinted, including its vocabulary, rules and transports. Packets store that fingerprint. Altering thresholds or transports usually changes the ID, so keep the exact <code>.llmodel</code> alongside <code>.llz</code> packets.</p>
+<p><a href="TRAINING.md">Read the original training reference</a> · <a href="python-api.html">See the Python API</a>.</p>
+</article><div class="page-end"><a href="index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#minimal-training-example">Minimal training example</a><a href="#which-columns-are-used">Which columns are used?</a><a href="#defaults-in-trainingconfig">Defaults in TrainingConfig</a><a href="#python-configuration">Python configuration</a><a href="#optional-feature-transports">Optional feature transports</a><a href="#model-fingerprints">Model fingerprints</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script>
+</body></html>

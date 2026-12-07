@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="A practical, dependency-free starter workflow for developers and researchers."><meta name="author" content="Angshul Majumdar"><meta property="og:type" content="article"><meta property="og:site_name" content="LangLet Toolbox"><meta property="og:title" content="Using LangLet in Python: From Unicode to Grammar-Relative Coefficients — LangLet"><meta property="og:description" content="A practical, dependency-free starter workflow for developers and researchers."><meta property="og:url" content="https://angshulmajumdar.github.io/LangLet-ToolBox/articles/langlet-developer-guide.html"><link rel="canonical" href="https://angshulmajumdar.github.io/LangLet-ToolBox/articles/langlet-developer-guide.html"><link rel="icon" type="image/svg+xml" href="../assets/brand.svg"><link rel="stylesheet" href="../assets/site.css"><title>Using LangLet in Python: From Unicode to Grammar-Relative Coefficients · LangLet Documentation</title><meta property="article:author" content="Angshul Majumdar"><meta property="article:section" content="Software documentation"></head>
+<body><a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><a class="brand" href="../index.html"><img src="../assets/brand.svg" alt=""><span>LangLet <small>TOOLBOX</small></span></a></div><div class="top-actions"><button class="search-launch" id="search-launch" aria-label="Search documentation">⌕ <span class="search-word">Search docs</span> <kbd>Ctrl K</kbd></button><a href="../articles/langlet-explained.html">Read the story</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox" rel="noopener noreferrer">GitHub ↗</a></div></header>
+<div class="shell"><aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="group"><p class="overline">THE GUIDE</p><a href="../index.html" >Overview</a><a href="../quickstart.html" >Getting started</a><a href="../concepts.html" >How it works</a><a href="../theory.html" >Mathematical foundations</a></div><div class="group"><p class="overline">USING THE TOOLBOX</p><a href="../cli.html" >Command line</a><a href="../python-api.html" >Python API</a><a href="../training.html" >Custom training</a><a href="../format.html" >Stream formats</a><a href="../unicode.html" >Unicode & token modes</a><a href="../diagnostics.html" >Diagnostics</a></div><div class="group"><p class="overline">MORE</p><a href="../troubleshooting.html" >Troubleshooting</a><a href="../contributing.html" >Contributing</a></div><div class="group"><p class="overline">LONG READS</p><a href="../articles/langlet-explained.html" >A Wavelet for Words? What LangLet Actually Does</a><a href="../articles/inside-the-transform.html" >Inside LangLet: Vanishing Details Without Losing the Words</a><a href="../articles/langlet-developer-guide.html" class="active" aria-current="page">Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</a></div><a class="external" href="../DEPLOY.md">Publishing guide ↗</a><p class="version">Python package 0.1.0 · MIT · CPU only</p></aside>
+<main class="main" id="content"><div class="inner"><div class="breadcrumb"><a href="../index.html">Documentation</a><span>/</span>Long read</div><section class="hero"><span class="page-tag">Long read</span><h1>Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</h1><p class="deck">A practical, dependency-free starter workflow for developers and researchers.</p><div class="meta"><span>LangLet Toolbox</span><span>•</span><span>2 min read</span><span>•</span><span>Open source / Python</span></div></section><article class="article" itemscope itemtype="https://schema.org/TechArticle"><h1>Using LangLet in Python: From Unicode to Grammar-Relative Coefficients</h1>
+<p><em>An executable, CPU-only workflow for developers and researchers.</em></p>
+<p>A research toolbox is useful when you can follow the entire pipeline without adapting a paper-specific experiment. LangLet is designed for this: Python 3.9+, standard-library-only runtime, and a small demonstration model bundled with the package.</p>
+<h2 id="installation">Installation</h2>
+<pre><code class="language-bash">git clone https://github.com/AngshulMajumdar/LangLet-ToolBox.git
+cd LangLet-ToolBox
+python -m pip install .
+langlet demo
+</code></pre>
+<p>The demo runs a Unicode round-trip entirely in memory. The included starter model exists for convenience; do not interpret its edges as a production dependency parse.</p>
+<h2 id="encode-inspect-decode">Encode, inspect, decode</h2>
+<pre><code class="language-python">from langlet import LangLet, Packet
+
+codec = LangLet()
+text = &quot;These cats run.\r\nThis cat runs.&quot;
+packet = codec.encode(text)
+packet.save(&quot;example.llz&quot;)
+
+restored = codec.decode_text(Packet.load(&quot;example.llz&quot;))
+assert restored == text
+print(codec.inspect(packet))
+</code></pre>
+<p>The <code>inspect()</code> output includes the number of tokens, inferred forest edges, connected components, known Number labels, a relative Parseval error and detail energy grouped by merge size.</p>
+<h2 id="exact-text-versus-token-arrays">Exact text versus token arrays</h2>
+<p><code>encode(text)</code> retains the original Unicode punctuation and spacing by a reversible tokenizer. If you already have meaningful token boundaries, use <code>encode_tokens()</code> and recover the same array through <code>decode_tokens()</code>.</p>
+<pre><code class="language-python">packet = codec.encode_tokens([&quot;These&quot;, &quot;cats&quot;, &quot;run&quot;, &quot;.&quot;])
+assert codec.decode_tokens(packet) == [&quot;These&quot;, &quot;cats&quot;, &quot;run&quot;, &quot;.&quot;]
+</code></pre>
+<p>A token-array packet is not interchangeable with a text-mode packet: it does not reconstruct unprovided inter-token separators.</p>
+<h2 id="train-a-frozen-model">Train a frozen model</h2>
+<pre><code class="language-bash">langlet train examples/starter.conllu \
+  -o custom.llmodel --min-rule-support 2
+langlet encode --model custom.llmodel -i input.txt -o input.llz
+langlet decode --model custom.llmodel -i input.llz -o restored.txt
+</code></pre>
+<p>The lower threshold is appropriate only for a demonstration corpus. The actual training method collects POS and Number majorities and dependency templates from CoNLL-U, with configurable support and confidence requirements.</p>
+<p>The encoded file contains the model's SHA-256 fingerprint. Keep the exact <code>.llmodel</code> with the <code>.llz</code>; even changing only a transport mapping will make an incompatible fingerprint.</p>
+<h2 id="explore-the-lower-level-transform">Explore the lower-level transform</h2>
+<pre><code class="language-python">from langlet import LangLetModel, build_forest, analyze, synthesize
+
+model = LangLetModel.starter()
+forest = build_forest([&quot;DET&quot;, &quot;NOUN&quot;, &quot;VERB&quot;], model)
+coeffs = analyze([&quot;Plur&quot;, &quot;Plur&quot;, &quot;Plur&quot;], forest)
+assert synthesize(coeffs, forest) == [&quot;Plur&quot;, &quot;Plur&quot;, &quot;Plur&quot;]
+</code></pre>
+<p>The Number channel is orthogonal, but the overall encoded representation also contains POS paths and lexical identity. File sizes may increase. And zero coefficients involving unknown features should not be mistaken for proof of grammatical correctness.</p>
+<h2 id="next-steps">Next steps</h2>
+<p>Read the complete API, model and format docs and run the test suite:</p>
+<pre><code class="language-bash">python -m pip install -e '.[test]'
+python -m pytest
+</code></pre>
+<p><strong>Source:</strong> <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">https://github.com/AngshulMajumdar/LangLet-ToolBox</a><br />
+<strong>Documentation:</strong> <a href="https://angshulmajumdar.github.io/LangLet-ToolBox/">https://angshulmajumdar.github.io/LangLet-ToolBox/</a></p>
+</article><div class="page-end"><a href="../index.html">← Documentation home</a><a href="https://github.com/AngshulMajumdar/LangLet-ToolBox/issues">Suggest an edit ↗</a></div></div></main><aside class="rightnav" aria-label="On this page"><p class="overline">ON THIS PAGE</p><nav><a href="#installation">Installation</a><a href="#encode-inspect-decode">Encode, inspect, decode</a><a href="#exact-text-versus-token-arrays">Exact text versus token arrays</a><a href="#train-a-frozen-model">Train a frozen model</a><a href="#explore-the-lower-level-transform">Explore the lower-level transform</a><a href="#next-steps">Next steps</a></nav><div class="help"><b>Build something?</b>Need the exact interface? <a href="../python-api.html">Open the API reference</a>.</div></aside></div>
+<footer class="foot">LangLet · A grammar-relative symbolic signal-processing toolbox · <a href="https://github.com/AngshulMajumdar/LangLet-ToolBox">Source code</a> · <a href="../articles/langlet-explained.md">Medium-ready Markdown</a> · <a href="../DEPLOY.md">Publish these docs</a></footer>
+<div class="search-panel" id="site-search" aria-hidden="true" role="dialog" aria-label="Search documentation" aria-modal="true"><div class="search-box"><div class="search-head"><span aria-hidden="true">⌕</span><input id="search-input" placeholder="Search LangLet documentation..." autocomplete="off" aria-label="Search query"><button type="button" id="close-search">Esc ✕</button></div><div id="search-results" class="search-results" role="list"></div></div></div>
+<script src="../assets/search-index.js" defer></script><script src="../assets/site.js" defer></script>
+</body></html>
