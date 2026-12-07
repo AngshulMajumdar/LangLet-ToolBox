@@ -1,0 +1,168 @@
+# sent_id = starter-1
+# text = These cats run.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	cats	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-2
+# text = Those dogs run.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	dogs	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-3
+# text = This cat runs.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	cat	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-4
+# text = That dog runs.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	dog	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-5
+# text = These books fall.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	books	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	fall	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-6
+# text = This book falls.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	book	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	falls	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-7
+# text = Those birds sing.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	birds	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	sing	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-8
+# text = That bird sings.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	bird	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	sings	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-9
+# text = These cats run.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	cats	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-10
+# text = Those dogs run.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	dogs	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-11
+# text = This cat runs.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	cat	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-12
+# text = That dog runs.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	dog	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-13
+# text = These books fall.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	books	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	fall	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-14
+# text = This book falls.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	book	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	falls	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-15
+# text = Those birds sing.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	birds	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	sing	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-16
+# text = That bird sings.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	bird	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	sings	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-17
+# text = These cats run.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	cats	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-18
+# text = Those dogs run.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	dogs	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	run	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-19
+# text = This cat runs.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	cat	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-20
+# text = That dog runs.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	dog	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	runs	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-21
+# text = These books fall.
+1	These	_	DET	_	Number=Plur	2	det	_	_
+2	books	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	fall	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-22
+# text = This book falls.
+1	This	_	DET	_	Number=Sing	2	det	_	_
+2	book	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	falls	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-23
+# text = Those birds sing.
+1	Those	_	DET	_	Number=Plur	2	det	_	_
+2	birds	_	NOUN	_	Number=Plur	3	nsubj	_	_
+3	sing	_	VERB	_	Number=Plur	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
+# sent_id = starter-24
+# text = That bird sings.
+1	That	_	DET	_	Number=Sing	2	det	_	_
+2	bird	_	NOUN	_	Number=Sing	3	nsubj	_	_
+3	sings	_	VERB	_	Number=Sing	0	root	_	_
+4	.	_	PUNCT	_	_	3	punct	_	_
+
